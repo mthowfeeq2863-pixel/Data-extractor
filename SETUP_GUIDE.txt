@@ -1,0 +1,119 @@
+================================================================================
+OFFLINE DATA EXTRACTOR - MULTI-DEVICE ACCESS SETUP GUIDE
+================================================================================
+
+OPTION 1: LOCAL NETWORK ACCESS (Same WiFi)
+================================================================================
+1. Keep your computer connected to WiFi
+2. Run: run_extractor.bat
+3. On other devices (phone/laptop on same WiFi), open browser and go to:
+   
+   http://192.168.x.x:5000
+   
+   (Replace 192.168.x.x with your computer's IP)
+
+To find your IP:
+- Open PowerShell/Command Prompt
+- Run: ipconfig
+- Look for "IPv4 Address" (e.g., 192.168.1.50)
+
+================================================================================
+
+OPTION 2: REMOTE ACCESS FROM ANYWHERE (Different Networks)
+================================================================================
+This requires ngrok - a service that creates a public URL.
+
+STEP 1: Download ngrok
+- Go to: https://ngrok.com/download
+- Download for Windows
+- Extract to: C:\ngrok\
+
+STEP 2: Run the server with ngrok tunnel
+- Double-click: run_extractor.bat
+- Two windows will open:
+  1. "Offline Data Extractor - Flask Server" (keeps running)
+  2. ngrok tunnel window
+
+STEP 3: Get the public URL
+- Look in the ngrok window for a line like:
+  Forwarding    https://abc123def456.ngrok.io -> http://127.0.0.1:5000
+
+STEP 4: Share the URL
+- Copy the URL (e.g., https://abc123def456.ngrok.io)
+- Share with your team members
+- They can access from ANY location, ANY device, ANY network!
+
+================================================================================
+
+USAGE
+================================================================================
+
+1. Run: run_extractor.bat
+
+2. Choose access method:
+   - LOCAL: http://192.168.x.x:5000 (same WiFi only)
+   - REMOTE: https://abc123def456.ngrok.io (from anywhere)
+
+3. Open the URL in browser on your phone or other laptop
+
+4. Upload PDF/Word files and enter keywords
+
+5. Click "Submit" to extract
+
+6. Click "Download Excel" to download results
+
+================================================================================
+
+TROUBLESHOOTING
+================================================================================
+
+Q: How do I find my IP address?
+A: Open PowerShell and run: ipconfig
+   Look for "IPv4 Address" (like 192.168.1.50)
+
+Q: ngrok not starting?
+A: Make sure you extracted ngrok to C:\ngrok\
+   Download from: https://ngrok.com/download
+
+Q: URL doesn't work on my phone?
+A: Make sure:
+   - Both devices on same network (if using local IP)
+   - Server is running (two windows should be open)
+   - You copied the URL correctly
+
+Q: Each time I run ngrok, the URL changes?
+A: Yes, that's normal. Free ngrok gives temporary URLs.
+   For permanent URL, upgrade ngrok account at ngrok.com
+
+Q: Can multiple users use at the same time?
+A: Yes! Multiple people can access the same URL simultaneously.
+
+================================================================================
+
+FILES IN OFFLINE_EXTRACTOR FOLDER
+================================================================================
+
+run_extractor.bat       - Double-click this to start everything
+server.py              - Main Python application
+data.db                - Database (stores extracted data)
+requirements.txt       - Python dependencies
+static/
+  - script.js          - Website JavaScript
+  - style.css          - Website styling
+templates/
+  - index.html         - Website interface
+uploads/               - Temporary file storage
+
+================================================================================
+
+QUICK START STEPS
+================================================================================
+
+1. Download ngrok: https://ngrok.com/download
+2. Extract to: C:\ngrok\
+3. Double-click: run_extractor.bat
+4. Copy the URL from ngrok window
+5. Share with your team
+6. Done!
+
+================================================================================

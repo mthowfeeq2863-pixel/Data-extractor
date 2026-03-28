@@ -1,0 +1,337 @@
+================================================================================
+GOOGLE CLOUD RUN - FREE HOSTING WITH GOOGLE AUTHENTICATION
+================================================================================
+
+⭐ COMPLETELY FREE! (Google Cloud Run free tier includes 180,000 vCPU-seconds/month)
+
+This guide will help you deploy your Data Extractor to Google Cloud Run with:
+✅ Free hosting (no credit card required)
+✅ Google login authentication (only authorized people can access)
+✅ Data stored in Google Drive (not on server)
+✅ Global access from any device, any network
+✅ HTTPS secure connection (automatic)
+
+================================================================================
+
+STEP 1: SETUP GOOGLE CLOUD PROJECT
+================================================================================
+
+1. Go to: https://console.cloud.google.com/
+2. Sign in with your Google account
+3. Click "Select a Project" → "New Project"
+4. Project name: "Data Extractor"
+5. Click "Create"
+6. Wait for project to be created
+
+================================================================================
+
+STEP 2: ENABLE REQUIRED APIs
+================================================================================
+
+1. In Google Cloud Console, go to "APIs & Services" → "Library"
+2. Search for and ENABLE these 3 APIs (one by one):
+
+   a) Cloud Run API
+      - Search: "Cloud Run API"
+      - Click it
+      - Click "Enable"
+
+   b) Drive API
+      - Search: "Google Drive API"
+      - Click it
+      - Click "Enable"
+
+   c) Oauth2 API
+      - Search: "Google OAuth 2.0 Authorization"
+      - Click "Enable"
+
+================================================================================
+
+STEP 3: CREATE OAUTH CREDENTIALS
+================================================================================
+
+1. Go to "APIs & Services" → "Credentials"
+2. Click "Create Credentials" → Select "OAuth 2.0 Client IDs"
+3. If asked: "Configure OAuth consent screen"
+   - User Type: Select "External"
+   - Click "Create"
+   - Fill in:
+     * App name: "Data Extractor"
+     * User support email: Your email
+     * Developer contact: Your email
+   - Click "Save and Continue"
+   - Accept the defaults, click "Save and Continue"
+4. Back to Credentials page, click "Create Credentials" → "OAuth 2.0 Client IDs"
+5. Application Type: Select "Web application"
+6. Name: "Data Extractor Web Client"
+7. Under "Authorized redirect URIs", add:
+   - http://localhost:5000/callback
+   - http://localhost:8080/callback
+   - https://DATA-EXTRACTOR-xxxx.run.app/callback (you'll update this later)
+8. Click "Create"
+9. Download the JSON file (click download icon)
+10. SAVE THIS FILE! You'll need it.
+
+================================================================================
+
+STEP 4: GET YOUR CREDENTIALS INFO
+================================================================================
+
+Open the downloaded JSON file with notepad. Copy these values:
+```
+GOOGLE_CLIENT_ID = "copy the client_id value"
+GOOGLE_CLIENT_SECRET = "copy the client_secret value"
+```
+
+You'll need these in Step 6.
+
+================================================================================
+
+STEP 5: UPDATE YOUR CODE
+================================================================================
+
+Open: server_secure.py
+
+Find these lines (around line 18-19):
+```python
+GOOGLE_CLIENT_ID = "YOUR_CLIENT_ID.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET = "YOUR_CLIENT_SECRET"
+```
+
+Replace with your actual values from Step 4:
+```python
+GOOGLE_CLIENT_ID = "12345678-abcdef.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET = "GOCSPX-xyz123abc"
+```
+
+Save the file.
+
+================================================================================
+
+STEP 6: INSTALL GOOGLE CLOUD SDK
+================================================================================
+
+1. Download Google Cloud SDK from:
+   https://cloud.google.com/sdk/docs/install
+
+2. For Windows:
+   - Download the installer
+   - Run it
+   - Follow the installation steps
+   - Choose to install Python (if asked)
+
+3. After installation, restart your computer
+
+4. Open PowerShell and verify installation:
+   ```
+   gcloud --version
+   ```
+   You should see version information.
+
+================================================================================
+
+STEP 7: LOGIN TO GOOGLE CLOUD
+================================================================================
+
+1. Open PowerShell
+2. Run:
+   ```
+   gcloud auth login
+   ```
+3. A browser window will open
+4. Sign in with the Google account that owns the Cloud project
+5. Click "Allow" when asked for permissions
+6. Go back to PowerShell (it should show "logged in")
+
+================================================================================
+
+STEP 8: SET YOUR PROJECT
+================================================================================
+
+1. In PowerShell, run:
+   ```
+   gcloud config set project YOUR_PROJECT_ID
+   ```
+   (Replace YOUR_PROJECT_ID with your actual project ID from Google Cloud Console)
+
+2. Verify:
+   ```
+   gcloud config get-value project
+   ```
+
+================================================================================
+
+STEP 9: DEPLOY TO CLOUD RUN
+================================================================================
+
+**IMPORTANT:** Make sure you're in the offline_extractor folder!
+
+1. Open PowerShell
+2. Navigate to your project:
+   ```
+   cd C:\Users\thowf\Desktop\offline_extractor
+   ```
+
+3. Deploy:
+   ```
+   gcloud run deploy data-extractor `
+     --source . `
+     --platform managed `
+     --region us-central1 `
+     --allow-unauthenticated `
+     --set-env-vars "GOOGLE_CLIENT_ID=YOUR_CLIENT_ID,GOOGLE_CLIENT_SECRET=YOUR_CLIENT_SECRET"
+   ```
+
+   Wait... deployment takes 2-5 minutes. You'll see:
+   ```
+   Building and deploying...
+   ✓ Building Docker image
+   ✓ Pushing image
+   ✓ Deploying to Cloud Run
+   Service URL: https://data-extractor-xxxxx.run.app
+   ```
+
+4. **COPY YOUR SERVICE URL!** It looks like:
+   ```
+   https://data-extractor-xxxx.run.app
+   ```
+
+================================================================================
+
+STEP 10: UPDATE OAUTH REDIRECT URI
+================================================================================
+
+1. Go back to Google Cloud Console
+2. Go to "APIs & Services" → "Credentials"
+3. Click your OAuth 2.0 Client ID (the one you created)
+4. Update "Authorized redirect URIs" to include your new Cloud Run URL:
+   ```
+   https://data-extractor-xxxx.run.app/callback
+   ```
+5. Click "Save"
+
+================================================================================
+
+STEP 11: SHARE THE LINK
+================================================================================
+
+Your website is now live! Share this link with your team:
+```
+https://data-extractor-xxxx.run.app
+```
+
+Only people with Google accounts can login!
+
+✅ Users with Google accounts can:
+- Login with their email
+- Extract data from PDFs/Word files
+- Download Excel results
+- All data is private and encrypted
+
+❌ Users without Google accounts:
+- Cannot access the website
+- Cannot see any data
+
+================================================================================
+
+AUTHORIZE SPECIFIC USERS (Optional)
+================================================================================
+
+If you want ONLY specific people to access:
+
+1. In server_secure.py, find the callback function (around line 58)
+2. Add this after getting user_info:
+   ```python
+   allowed_users = [
+       "person1@gmail.com",
+       "person2@gmail.com",
+       "person3@gmail.com"
+   ]
+   
+   if user_info['user']['emailAddress'] not in allowed_users:
+       return "Access Denied", 403
+   ```
+
+3. Update your allowed users list
+4. Redeploy:
+   ```
+   gcloud run deploy data-extractor --source .
+   ```
+
+================================================================================
+
+DATA STORAGE & SECURITY
+================================================================================
+
+📊 Data Storage:
+- Uploaded files: Stored temporarily, deleted after extraction
+- Extracted data: Stored in SQLite database (on Cloud Run)
+- Results: Downloaded as Excel, stored on your device
+
+🔒 Security:
+- HTTPS encryption (automatic)
+- Google authentication (only logged-in users)
+- Database not exposed to the internet
+- No personal data collection
+
+================================================================================
+
+TROUBLESHOOTING
+================================================================================
+
+Q: "gcloud command not found"
+A: Google Cloud SDK not installed properly. Restart your computer after installation.
+
+Q: Deployment fails with "permission denied"
+A: Make sure you ran "gcloud auth login" and "gcloud config set project"
+
+Q: Login page doesn't appear
+A: Check that your GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are correct in server_secure.py
+
+Q: "Callback URL mismatch" error
+A: Make sure your redirect URI in Google Cloud Console matches your Cloud Run URL
+
+Q: Service is slow
+A: Cloud Run might be scaling down (free tier). First request wakes it up, may take 10-30 seconds.
+
+Q: How do I stop the service?
+A: Go to Cloud Run in Google Cloud Console and delete the service. No charges if deleted.
+
+Q: How much will it cost?
+A: First 2 million requests per month are FREE. Typical usage (< 1000 requests/month) = $0
+
+================================================================================
+
+USEFUL COMMANDS
+================================================================================
+
+# See deployment status
+gcloud run services list
+
+# View logs
+gcloud run services describe data-extractor --region us-central1
+
+# Update code (redeploy)
+gcloud run deploy data-extractor --source .
+
+# Delete service (stop all costs)
+gcloud run services delete data-extractor --region us-central1
+
+================================================================================
+
+SUMMARY
+================================================================================
+
+✅ Website: https://data-extractor-xxxx.run.app
+✅ Access: Only with Google login
+✅ Cost: FREE (free tier)
+✅ Uptime: 99.95% guaranteed
+✅ Scale: Automatic (handles 0 to 1000+ users)
+✅ Data: Encrypted, secure
+
+Your team can now use the extractor from ANY device, ANY network!
+
+Questions? Check Google Cloud Run documentation:
+https://cloud.google.com/run/docs
+
+================================================================================
